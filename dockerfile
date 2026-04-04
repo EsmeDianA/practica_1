@@ -1,14 +1,12 @@
-# Fase de compilación
-FROM eclipse-temurin:21-jdk-alpine AS build
-WORKDIR /app
-COPY . .
-# Da permisos de ejecución al wrapper de gradle y construye el proyecto
-RUN chmod +x ./gradlew
-RUN ./gradlew clean bootJar -x test
+FROM eclipse-temurin:21-jdk-alpine
 
-# Fase de ejecución
-FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-COPY --from=build /app/build/libs/app.jar app.jar
+
+COPY . .
+
+RUN chmod +x gradlew
+RUN ./gradlew build -x test
+
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+
+CMD ["sh", "-c", "java -jar build/libs/*.jar --server.port=${PORT}"]
